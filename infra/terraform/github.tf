@@ -3,6 +3,14 @@
 # your private repository's main branch (build) and its "production" environment
 # (deploy, which only runs after you approve it in GitHub).
 
+# GitHub names a repo in its login token by a "subject prefix". Repos created after
+# 15 July 2026 use a format with fixed numeric IDs, e.g.
+#   repo:mohamed-talha-m-g@12345678/redsparrow-website@987654321
+# Copy yours from the repo: Settings > Actions > OIDC, into github_sub_prefix.
+locals {
+  github_sub_prefix = var.github_sub_prefix != "" ? var.github_sub_prefix : "repo:${var.github_owner}/${var.github_repo}"
+}
+
 resource "aws_iam_openid_connect_provider" "github" {
   url            = "https://token.actions.githubusercontent.com"
   client_id_list = ["sts.amazonaws.com"]
@@ -24,8 +32,8 @@ data "aws_iam_policy_document" "github_assume" {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
       values = [
-        "repo:${var.github_owner}/${var.github_repo}:ref:refs/heads/main",
-        "repo:${var.github_owner}/${var.github_repo}:environment:production",
+        "${local.github_sub_prefix}:ref:refs/heads/main",
+        "${local.github_sub_prefix}:environment:production",
       ]
     }
   }

@@ -117,6 +117,12 @@ variable "github_repo" {
   default     = "redsparrow-platform"
 }
 
+variable "github_sub_prefix" {
+  description = "The repo's OIDC subject prefix from GitHub (Settings > Actions > OIDC), e.g. repo:owner@123/repo@456. Leave empty for repos created before 15 July 2026."
+  type        = string
+  default     = ""
+}
+
 variable "log_retention_days" {
   type    = number
   default = 14

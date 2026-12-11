@@ -6,6 +6,8 @@ RUN npm ci --omit=dev && npm cache clean --force
 
 # ---- runtime ----
 FROM node:22-alpine
+# Install the latest Alpine security fixes so the Trivy scan passes.
+RUN apk upgrade --no-cache
 ENV NODE_ENV=production PORT=8080 DB_CA_PATH=/app/certs/rds-global-bundle.pem
 WORKDIR /app
 

@@ -1,0 +1,21 @@
+# Copy to terraform.tfvars (which git ignores) and fill in.
+region       = "ap-south-1"
+domain       = "redsparrowenterprise.in"
+github_owner = "mohamed-talha-m-g"
+github_repo  = "redsparrow-website"
+
+# Every assessment request is emailed here. Alarms and budget warnings too, unless alert_email is set.
+notify_email = "redsparrowcloudcomputing@gmail.com"
+# alert_email = "you@example.com"
+
+# Email warning when the month's bill is heading past this (USD).
+monthly_budget_usd = 60
+
+# The 7-character commit id of the first images the pipeline pushed to ECR (README step 6).
+image_tag = "set-me"
+
+# 2 = one copy per Availability Zone (recommended). 1 = cheapest, a few minutes of downtime if it fails.
+desired_count = 2
+
+# Database standby in a second zone (roughly doubles the database cost). See "Future upgrades".
+db_multi_az = false

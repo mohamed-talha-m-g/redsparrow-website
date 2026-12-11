@@ -1,0 +1,47 @@
+name: Live site smoke test
+
+# Checks the public website from the internet.
+# Run it by hand after you approve a deploy, and it also runs every 6 hours.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */6 * * *"
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      SITE: ${{ vars.SITE_URL || 'https://www.redsparrowenterprise.in' }}
+    steps:
+      - name: Check pages, API and security
+        run: |
+          set -e
+          check() {
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$1")
+            echo "$1 -> $code (expected $2)"
+            [ "$code" = "$2" ]
+          }
+          check "$SITE/" 200
+          check "$SITE/api/healthz" 200
+          check "$SITE/api/readyz" 200
+
+          # HTTP must redirect to HTTPS
+          http_url="${SITE/https:/http:}/"
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$http_url")
+          echo "$http_url -> $code (expected 301)"
+          [ "$code" = "301" ]
+
+          # Security headers must be present
+          headers=$(curl -sI --max-time 15 "$SITE/")
+          for h in strict-transport-security content-security-policy x-frame-options x-content-type-options; do
+            echo "$headers" | grep -qi "^$h:" && echo "header $h: present" || { echo "header $h: MISSING"; exit 1; }
+          done
+
+          # WAF must block an obvious SQL injection attempt
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$SITE/?id=1%27%20OR%20%271%27%3D%271")
+          echo "SQL injection probe -> $code (expected 403)"
+          [ "$code" = "403" ]
+
+          echo "Live site is healthy and protected."

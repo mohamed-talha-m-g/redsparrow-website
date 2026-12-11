@@ -1,0 +1,18 @@
+# Node
+node_modules/
+coverage/
+dist/
+
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfvars
+!*.tfvars.example
+.terraform.tfstate.lock.info
+
+# Local
+.env
+.env.*
+.DS_Store

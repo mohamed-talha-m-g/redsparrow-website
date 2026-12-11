@@ -1,0 +1,111 @@
+name: CI/CD
+
+# Every push to main starts this pipeline automatically:
+#   1. unit tests + coverage
+#   2. SonarQube Cloud analysis, and the pipeline stops if the Quality Gate fails
+#   3. build both Docker images, scan them with Trivy (stops on HIGH/CRITICAL issues)
+#   4. push the images to Amazon ECR (AWS login via OIDC, no stored keys)
+# It does NOT deploy. When you are ready, go to Actions -> "Deploy to AWS" -> Run workflow.
+# That manual click is your approval (works on the free GitHub plan with a private repo).
+# Pull requests run steps 1-2 only.
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-cd-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ${{ vars.AWS_REGION || 'ap-south-1' }}
+
+jobs:
+  test-and-quality:
+    name: Tests and SonarQube
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # SonarQube needs full history for blame and new-code detection
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install
+        working-directory: backend
+        run: npm ci
+
+      - name: Unit tests with coverage
+        working-directory: backend
+        run: npm test
+
+      - name: Dependency audit (high and critical)
+        working-directory: backend
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: SonarQube Cloud scan and Quality Gate
+        uses: SonarSource/sonarqube-scan-action@v5
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: https://sonarcloud.io
+        with:
+          args: >
+            -Dsonar.qualitygate.wait=true
+            -Dsonar.qualitygate.timeout=300
+
+  build-scan-push:
+    name: Build, scan and push (${{ matrix.component }})
+    needs: test-and-quality
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # for AWS OIDC
+    strategy:
+      fail-fast: true
+      matrix:
+        component: [frontend, backend]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: AWS login (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: ECR login
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build image
+        id: build
+        run: |
+          TAG="${GITHUB_SHA::7}"
+          IMAGE="${{ steps.ecr.outputs.registry }}/redsparrow/${{ matrix.component }}:${TAG}"
+          docker build --pull -t "$IMAGE" ${{ matrix.component }}
+          echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
+
+      - name: Trivy vulnerability scan (fails on HIGH/CRITICAL with a fix available)
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$HOME/.cache/trivy:/root/.cache/" \
+            aquasec/trivy:latest image \
+            --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress \
+            "${{ steps.build.outputs.image }}"
+
+      - name: Push image
+        run: docker push "${{ steps.build.outputs.image }}"

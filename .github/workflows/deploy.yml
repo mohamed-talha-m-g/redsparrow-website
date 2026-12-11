@@ -1,0 +1,100 @@
+name: Deploy to AWS
+
+# Your approval step. Run it by hand: Actions -> "Deploy to AWS" -> Run workflow.
+# Only people with write access to this private repository can run it.
+# It puts the images built by the CI/CD pipeline live on ECS Fargate.
+# ECS swaps in the new version with no downtime and rolls back by itself if it fails.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Image tag to deploy (7-character commit id). Leave empty for the latest commit on main."
+        required: false
+        default: ""
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ${{ vars.AWS_REGION || 'ap-south-1' }}
+  ECS_CLUSTER: ${{ vars.ECS_CLUSTER || 'redsparrow' }}
+  ECS_SERVICE: ${{ vars.ECS_SERVICE || 'redsparrow-site' }}
+
+jobs:
+  deploy:
+    name: Deploy to ECS Fargate
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # for AWS OIDC
+    steps:
+      - name: AWS login (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Check the images exist
+        id: tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          TAG="${INPUT_TAG:-${GITHUB_SHA::7}}"
+          if ! [[ "$TAG" =~ ^[0-9a-f]{7}$ ]]; then
+            echo "::error::'$TAG' is not a 7-character commit id."; exit 1
+          fi
+          for repo in redsparrow/frontend redsparrow/backend; do
+            aws ecr describe-images --repository-name "$repo" --image-ids imageTag="$TAG" >/dev/null \
+              || { echo "::error::No $repo image tagged $TAG. Wait for the CI/CD run of that commit to finish green."; exit 1; }
+          done
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Register a new task definition with the new images
+        id: taskdef
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          set -euo pipefail
+          REGISTRY="$(aws sts get-caller-identity --query Account --output text).dkr.ecr.${AWS_REGION}.amazonaws.com"
+          CURRENT=$(aws ecs describe-services --cluster "$ECS_CLUSTER" --services "$ECS_SERVICE" \
+            --query 'services[0].taskDefinition' --output text)
+          aws ecs describe-task-definition --task-definition "$CURRENT" --query taskDefinition > current.json
+          jq --arg web "$REGISTRY/redsparrow/frontend:$TAG" --arg api "$REGISTRY/redsparrow/backend:$TAG" '
+            .containerDefinitions |= map(
+              if .name == "web" then .image = $web
+              elif .name == "api" then .image = $api
+              else . end)
+            | del(.taskDefinitionArn, .revision, .status, .requiresAttributes, .compatibilities,
+                  .registeredAt, .registeredBy, .deregisteredAt)' current.json > new.json
+          NEW=$(aws ecs register-task-definition --cli-input-json file://new.json \
+            --query 'taskDefinition.taskDefinitionArn' --output text)
+          echo "Registered $NEW"
+          echo "arn=$NEW" >> "$GITHUB_OUTPUT"
+
+      - name: Roll out (zero downtime, automatic rollback on failure)
+        env:
+          NEW: ${{ steps.taskdef.outputs.arn }}
+        run: |
+          set -euo pipefail
+          aws ecs update-service --cluster "$ECS_CLUSTER" --service "$ECS_SERVICE" \
+            --task-definition "$NEW" --query 'service.serviceName' --output text
+          echo "Waiting for the new version to become healthy (usually 2-5 minutes)..."
+          aws ecs wait services-stable --cluster "$ECS_CLUSTER" --services "$ECS_SERVICE"
+          RUNNING=$(aws ecs describe-services --cluster "$ECS_CLUSTER" --services "$ECS_SERVICE" \
+            --query 'services[0].taskDefinition' --output text)
+          if [ "$RUNNING" != "$NEW" ]; then
+            echo "::error::The new version failed its health checks and ECS rolled back to $RUNNING."
+            exit 1
+          fi
+
+      - name: Summary
+        run: |
+          {
+            echo "### Deployed"
+            echo "Images \`${{ steps.tag.outputs.tag }}\` are live on ECS Fargate."
+            echo "Run **Actions → Live site smoke test** to check the public site."
+          } >> "$GITHUB_STEP_SUMMARY"

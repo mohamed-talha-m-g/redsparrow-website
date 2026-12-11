@@ -49,7 +49,10 @@ jobs:
 
       - name: Unit tests with coverage
         working-directory: backend
-        run: npm test
+        # SonarQube scans from the repo root, so prefix the report's file paths with backend/
+        run: |
+          npm test
+          sed -i 's#^SF:#SF:backend/#' coverage/lcov.info
 
       - name: Dependency audit (high and critical)
         working-directory: backend

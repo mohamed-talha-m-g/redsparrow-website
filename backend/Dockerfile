@@ -6,8 +6,13 @@ RUN npm ci --omit=dev && npm cache clean --force
 
 # ---- runtime ----
 FROM node:22-alpine
-# Install the latest Alpine security fixes so the Trivy scan passes.
-RUN apk upgrade --no-cache
+# Install the latest Alpine security fixes, and remove npm, yarn and corepack:
+# the API starts with plain "node", so these package managers (and the old
+# libraries bundled inside them) only add attack surface and scan findings.
+RUN apk upgrade --no-cache \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+           /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+           /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-*
 ENV NODE_ENV=production PORT=8080 DB_CA_PATH=/app/certs/rds-global-bundle.pem
 WORKDIR /app
 

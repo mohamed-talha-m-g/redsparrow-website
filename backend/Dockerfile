@@ -3,6 +3,11 @@ FROM node:22-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
+# AWS RDS certificate bundle, so the API can verify the database's TLS certificate.
+# The build stops here if the download fails or the file holds no certificates.
+RUN mkdir -p /app/certs \
+ && wget -q -O /app/certs/rds-global-bundle.pem https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem \
+ && grep -c "BEGIN CERTIFICATE" /app/certs/rds-global-bundle.pem
 
 # ---- runtime ----
 FROM node:22-alpine
@@ -16,9 +21,7 @@ RUN apk upgrade --no-cache \
 ENV NODE_ENV=production PORT=8080 DB_CA_PATH=/app/certs/rds-global-bundle.pem
 WORKDIR /app
 
-# AWS RDS certificate bundle, so the API can verify the database's TLS certificate.
-ADD --chmod=444 https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem /app/certs/rds-global-bundle.pem
-
+COPY --from=deps --chmod=444 /app/certs/rds-global-bundle.pem /app/certs/rds-global-bundle.pem
 COPY --from=deps /app/node_modules ./node_modules
 COPY package.json ./
 COPY src ./src

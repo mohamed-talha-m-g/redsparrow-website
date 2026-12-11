@@ -7,11 +7,16 @@ COPY . .
 RUN npm run build
 
 # ---- serve it with nginx, as a non-root user (uid 101) on port 8080 ----
-FROM nginxinc/nginx-unprivileged:stable-alpine
-# Install the latest Alpine security fixes (nginx, musl, busybox, ...) so the Trivy scan passes.
-USER root
-RUN apk upgrade --no-cache
+# Plain Alpine with Alpine's own nginx package, so "apk upgrade" pulls in nginx security fixes
+# as soon as Alpine releases them (the official nginx image pins its nginx version).
+FROM alpine:3.24
+RUN apk upgrade --no-cache \
+ && apk add --no-cache nginx \
+ && rm -rf /etc/nginx/http.d /etc/nginx/conf.d \
+ && mkdir -p /etc/nginx/conf.d /usr/share/nginx/html
+COPY nginx-main.conf /etc/nginx/nginx.conf
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist/ /usr/share/nginx/html/
 USER 101
 EXPOSE 8080
+CMD ["nginx", "-e", "/dev/stderr", "-g", "daemon off;"]

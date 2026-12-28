@@ -55,7 +55,7 @@ function loadCa(caPath) {
 }
 
 async function createPool(env = process.env) {
-  const { user, password } = await loadCredentials(env);
+  const { user } = await loadCredentials(env);
   const caPath = env.DB_CA_PATH || '/app/certs/rds-global-bundle.pem';
   // RDS forces TLS. Verify the server certificate against the AWS RDS CA bundle.
   const ssl = env.DB_SSL === 'false' ? false : { rejectUnauthorized: true, ca: loadCa(caPath) };
@@ -65,7 +65,8 @@ async function createPool(env = process.env) {
     port: Number(env.DB_PORT || 5432),
     database: env.DB_NAME || 'redsparrow',
     user,
-    password,
+    // Ask for the password on every new connection: RDS rotates it every 7 days.
+    password: async () => (await loadCredentials(env)).password,
     ssl,
     max: 10,
     idleTimeoutMillis: 30000,

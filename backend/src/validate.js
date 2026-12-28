@@ -1,17 +1,8 @@
 'use strict';
 
-// Services a visitor can pick on the "What do you need help with?" cards.
-// Must match the value="" attributes in frontend/public/index.html.
-const ALLOWED_INTERESTS = [
-  'Secure backup and file storage',
-  'Moving our systems to the cloud',
-  'Managed cloud and monitoring',
-  'Disaster recovery',
-  'Website and application hosting',
-  'Security review',
-  'Cloud cost review',
-  'Not sure yet',
-];
+// What a visitor can pick on the booking form.
+// Must match INTERESTS in frontend/src/content.js.
+const ALLOWED_INTERESTS = ['School web app', 'Tannery web app', 'Something else'];
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_RE = /^[+0-9 ()-]{7,20}$/;
@@ -24,7 +15,7 @@ function clean(value, max) {
 }
 
 /**
- * Validates and normalises an assessment request.
+ * Validates and normalises a demo request.
  * Returns { ok: true, data } or { ok: false, errors: { field: message } }.
  */
 function validateAssessment(body) {

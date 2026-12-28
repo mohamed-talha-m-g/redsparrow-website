@@ -3,6 +3,7 @@
 const request = require('supertest');
 const { createApp } = require('../src/app');
 const { createNotifier } = require('../src/notify');
+const { ALLOWED_INTERESTS } = require('../src/validate');
 
 const quiet = { error: () => {} };
 
@@ -24,8 +25,8 @@ const valid = {
   company: 'Ambur Leathers',
   phone: '+91 98765 43210',
   email: 'Ravi@Example.com',
-  interests: ['Secure backup and file storage', 'Disaster recovery'],
-  message: '3 units, about 2 TB of design files',
+  interests: ['Tannery web app'],
+  message: 'Please call after 4 pm',
 };
 
 describe('health checks', () => {
@@ -61,6 +62,21 @@ describe('POST /api/assessments', () => {
   test('accepts email only', async () => {
     const res = await request(createApp({ db: fakeDb(), logger: quiet }))
       .post('/api/assessments').send({ name: 'Asha', email: 'asha@example.in' });
+    expect(res.status).toBe(201);
+  });
+
+  test('accepts exactly what the website form sends', async () => {
+    const db = fakeDb();
+    const res = await request(createApp({ db, logger: quiet })).post('/api/assessments').send({
+      name: 'Asha', email: '', phone: '+91 98765 43210', website: '', interests: ['School web app'],
+    });
+    expect(res.status).toBe(201);
+    expect(db.calls[0].params).toEqual(['Asha', null, '+91 98765 43210', null, ['School web app'], null]);
+  });
+
+  test.each(ALLOWED_INTERESTS)('accepts the choice "%s"', async (choice) => {
+    const res = await request(createApp({ db: fakeDb(), logger: quiet }))
+      .post('/api/assessments').send({ ...valid, interests: [choice] });
     expect(res.status).toBe(201);
   });
 
@@ -169,6 +185,18 @@ describe('email notification', () => {
     expect(cmd.input.Destination.ToAddresses).toEqual(['me@example.in']);
     expect(cmd.input.ReplyToAddresses).toEqual(['ravi@example.com']);
     expect(cmd.input.Content.Simple.Body.Text.Data).toContain('#7');
+    expect(cmd.input.Content.Simple.Subject.Data).toBe('New demo request: Ravi Kumar (Ambur Leathers)');
+  });
+
+  test('leaves out the company and message lines when the form does not send them', async () => {
+    let cmd;
+    const client = { send: async (c) => { cmd = c; } };
+    const n = createNotifier({ NOTIFY_FROM: 'no-reply@example.in', NOTIFY_TO: 'me@example.in' }, { client });
+    await n.send({ name: 'Asha', phone: '+91 98765 43210', email: null, interests: ['School web app'] }, 8);
+    const text = cmd.input.Content.Simple.Body.Text.Data;
+    expect(text).toContain('School web app');
+    expect(text).not.toMatch(/Company|Message/);
+    expect(cmd.input.ReplyToAddresses).toBeUndefined();
   });
 });
 

@@ -1,163 +1,125 @@
-import { useState } from 'react';
-import Icon from './Icon.jsx';
-import Reveal from './Reveal.jsx';
-import { CONTACT, INTERESTS } from '../content.js';
+import { useRef, useState } from 'react';
+import Button from './Button.jsx';
+import { BOOKING, CONTACT, INTERESTS } from '../content.js';
 
-const EMPTY = { name: '', company: '', phone: '', email: '', message: '', website: '', interests: [] };
+const EMPTY = { name: '', email: '', phone: '', website: '' };
 const FALLBACK = `We could not send your request right now. Please email ${CONTACT.email} or call ${CONTACT.phone}.`;
+
+// Same rules as backend/src/validate.js. Returns [field, message] for the first problem, or null.
+function findProblem({ name, email, phone }) {
+  if (name.length < 2) return ['name', 'Please enter your name.'];
+  if (!email && !phone) return ['email', 'Please give an email or a phone number.'];
+  if (email && !/^[^\s@]+@([^\s@.]+\.)+[^\s@.]{2,}$/.test(email)) return ['email', 'Please check the email address.'];
+  if (phone && !/^[+0-9 ()-]{7,20}$/.test(phone)) return ['phone', 'Please check the phone number.'];
+  return null;
+}
+
+// Sends the request and returns the status to show.
+async function send(body) {
+  try {
+    const r = await fetch('/api/assessments', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    if (r.status === 201) {
+      return { kind: 'ok', text: `Thank you, ${body.name}. We have your request and will reply to fix a time.` };
+    }
+    if (r.status === 429) {
+      return { kind: 'error', text: 'You have sent several requests already. Please try again later, or email us directly.' };
+    }
+    if (r.status === 400) {
+      const j = await r.json().catch(() => ({}));
+      return { kind: 'error', text: Object.values(j.fields || {})[0] || 'Please check the details and try again.' };
+    }
+  } catch {
+    // No connection: show the same message as a server error.
+  }
+  return { kind: 'error', text: FALLBACK };
+}
 
 export default function Contact() {
   const [form, setForm] = useState(EMPTY);
-  const [status, setStatus] = useState({ kind: 'idle', text: '' });
+  const [interest, setInterest] = useState(INTERESTS[0]);
+  const [status, setStatus] = useState({ kind: 'idle', text: BOOKING.hint });
+  const formRef = useRef(null);
   const busy = status.kind === 'sending';
 
-  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
-  const toggle = (value) =>
-    setForm((f) => ({
-      ...f,
-      interests: f.interests.includes(value) ? f.interests.filter((v) => v !== value) : [...f.interests, value],
-    }));
+  const field = (name) => ({
+    name,
+    value: form[name],
+    onChange: (e) => setForm((f) => ({ ...f, [name]: e.target.value })),
+    'aria-invalid': status.field === name,
+  });
 
   async function submit(e) {
     e.preventDefault();
-    const body = Object.fromEntries(Object.entries(form).map(([k, v]) => [k, typeof v === 'string' ? v.trim() : v]));
-    if (!body.name || (!body.phone && !body.email)) {
-      setStatus({ kind: 'error', text: 'Please add your name and a phone number or email.' });
+    if (busy) return;
+    const body = Object.fromEntries(Object.entries(form).map(([k, v]) => [k, v.trim()]));
+    const problem = findProblem(body);
+    if (problem) {
+      setStatus({ kind: 'error', field: problem[0], text: problem[1] });
+      formRef.current.elements[problem[0]].focus();
       return;
     }
     setStatus({ kind: 'sending', text: 'Sending…' });
-    try {
-      const r = await fetch('/api/assessments', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      });
-      if (r.status === 201) {
-        setStatus({ kind: 'ok', text: `Thank you, ${body.name}. We have received your request and will be in touch soon.` });
-        setForm(EMPTY);
-      } else if (r.status === 429) {
-        setStatus({ kind: 'error', text: 'You have sent several requests already. Please try again later, or email us directly.' });
-      } else if (r.status === 400) {
-        const j = await r.json().catch(() => ({}));
-        setStatus({ kind: 'error', text: Object.values(j.fields || {})[0] || 'Please check the details and try again.' });
-      } else {
-        setStatus({ kind: 'error', text: FALLBACK });
-      }
-    } catch {
-      setStatus({ kind: 'error', text: FALLBACK });
-    }
+    const result = await send({ ...body, interests: [interest] });
+    setStatus(result);
+    if (result.kind === 'ok') setForm(EMPTY);
   }
 
   return (
-    <section className="band night contact" id="contact" aria-labelledby="contact-title">
-      <div className="wrap ct">
-        <Reveal>
-          <p className="eyebrow">Get started</p>
-          <h2 id="contact-title">Start with a free cloud assessment</h2>
-          <p className="lede">
-            We visit your unit, look at where your files and systems live today, and give you a written plan with a
-            monthly cost estimate. You are under no obligation to go ahead.
-          </p>
-          <ul className="info">
-            <li>
-              <i>
-                <Icon name="mail" size={18} />
-              </i>
-              <div>
-                <span>Email</span>
-                <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
-              </div>
-            </li>
-            <li>
-              <i>
-                <Icon name="phone" size={18} />
-              </i>
-              <div>
-                <span>Phone</span>
-                <a href={CONTACT.phoneHref}>{CONTACT.phone}</a>
-              </div>
-            </li>
-            <li>
-              <i>
-                <Icon name="pin" size={18} />
-              </i>
-              <div>
-                <span>Office</span>
-                {CONTACT.office}
-              </div>
-            </li>
-          </ul>
-        </Reveal>
-
-        <Reveal as="form" className="form" onSubmit={submit} noValidate delay={120}>
-          <h3>Request your assessment</h3>
-          <label>
-            Your name
-            <input name="name" autoComplete="name" required value={form.name} onChange={set('name')} />
-          </label>
-          <label>
-            Company
-            <input name="company" autoComplete="organization" value={form.company} onChange={set('company')} />
-          </label>
-          <label>
-            Phone
-            <input name="phone" type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={set('phone')} />
-          </label>
-          <label>
-            Email
-            <input name="email" type="email" autoComplete="email" value={form.email} onChange={set('email')} />
-          </label>
-
-          <fieldset className="pick full">
-            <legend>
-              What do you need help with? <span>Choose one or more</span>
-            </legend>
-            <div className="opts">
-              {INTERESTS.map((o) => {
-                const on = form.interests.includes(o.value);
-                return (
-                  <label key={o.value} className={`op${on ? ' op--on' : ''}`}>
-                    <input type="checkbox" name="interest" value={o.value} checked={on} onChange={() => toggle(o.value)} />
-                    <span className="op__icon">
-                      <Icon name={o.icon} size={21} />
-                    </span>
-                    <span className="op__text">
-                      <b>{o.value}</b>
-                      <small>{o.hint}</small>
-                    </span>
-                    <span className="op__check" aria-hidden="true">
-                      <Icon name="check" size={13} strokeWidth={3} />
-                    </span>
-                  </label>
-                );
-              })}
-            </div>
-          </fieldset>
-
-          {/* Honeypot: hidden from people, filled in only by spam bots. */}
-          <label className="hp" aria-hidden="true">
-            Website
-            <input name="website" tabIndex={-1} autoComplete="off" value={form.website} onChange={set('website')} />
-          </label>
-
-          <label className="full">
-            What should we know?
-            <textarea
-              name="message"
-              placeholder="For example: 3 units, about 2 TB of design files, Tally on one office PC"
-              value={form.message}
-              onChange={set('message')}
-            />
-          </label>
-
-          <button className="btn btn--red btn--lg full" type="submit" disabled={busy}>
-            {busy ? 'Sending…' : 'Request my assessment'}
-          </button>
-          <p className={`status status--${status.kind}`} role="status" aria-live="polite">
-            {status.kind === 'sending' ? '' : status.text}
-          </p>
-        </Reveal>
+    <section className="wrap contact" id="contact" aria-labelledby="contact-title">
+      <div className="contact__text">
+        <h2 id="contact-title">{BOOKING.title}</h2>
+        <p>{BOOKING.text}</p>
+        <a className="contact__phone" href={CONTACT.phoneHref}>
+          {CONTACT.phone}
+        </a>
+        <span>
+          Or email us:{' '}
+          <a className="contact__email" href={`mailto:${CONTACT.email}`}>
+            {CONTACT.email}
+          </a>
+        </span>
       </div>
+
+      <form className="form" ref={formRef} onSubmit={submit} noValidate>
+        <fieldset className="topics">
+          <legend>What would you like to see?</legend>
+          {INTERESTS.map((name) => (
+            <label key={name}>
+              <input type="radio" name="interest" value={name} checked={interest === name} onChange={() => setInterest(name)} />
+              <span>{name}</span>
+            </label>
+          ))}
+        </fieldset>
+        <label className="field">
+          Your name
+          <input type="text" autoComplete="name" maxLength={100} {...field('name')} />
+        </label>
+        <label className="field">
+          Email
+          <input type="email" autoComplete="email" maxLength={254} {...field('email')} />
+        </label>
+        <label className="field">
+          Phone (optional if you give an email)
+          <input type="tel" autoComplete="tel" maxLength={20} {...field('phone')} />
+        </label>
+
+        {/* Honeypot: hidden from people, filled in only by spam bots. */}
+        <label className="honeypot" aria-hidden="true">
+          Website
+          <input tabIndex={-1} autoComplete="off" {...field('website')} />
+        </label>
+
+        <Button type="submit" disabled={busy}>
+          {busy ? 'Sending…' : 'Book my demo'}
+        </Button>
+        <p className={`form__status form__status--${status.kind}`} role="status">
+          {status.text}
+        </p>
+      </form>
     </section>
   );
 }

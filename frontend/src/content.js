@@ -4,120 +4,124 @@ export const CONTACT = {
   email: 'redsparrowcloudcomputing@gmail.com',
   phone: '+91 95249 25730',
   phoneHref: 'tel:+919524925730',
-  office: 'Vaniyambadi, Tamil Nadu, India',
+  town: 'Vaniyambadi',
 };
 
+export const TAGLINE = 'One step ahead';
+
 export const NAV = [
+  { href: '#work', label: 'What we do' },
   { href: '#services', label: 'Services' },
-  { href: '#security', label: 'Security' },
-  { href: '#leather', label: 'For manufacturers' },
-  { href: '#process', label: 'How we work' },
-  { href: '#faq', label: 'FAQ' },
+  { href: '#questions', label: 'Questions' },
 ];
 
-export const PROOF = [
-  { title: 'Your choice of cloud', text: 'AWS, Microsoft Azure or Google Cloud' },
-  { title: 'Encrypted', text: 'Protected when stored and when sent' },
-  { title: 'Kept in India', text: 'Data stored in Indian cloud regions' },
-  { title: 'Always yours', text: 'Your account and keys stay in your name' },
-];
+export const HERO = {
+  title: 'A web app built just for you, on any device',
+  text: 'For any school, business or organisation, we build a web app around the way you work. It opens on a phone, tablet or computer, and we look after it.',
+};
 
-// featured: shown as a large dark card
-export const SERVICES = [
-  {
-    icon: 'vault', featured: true,
-    title: 'Secure file storage and backup',
-    text: 'Your files are stored safely and backed up automatically every day, so one bad day never costs you your records.',
-    points: ['Every saved version is kept, so an overwritten file can be recovered', 'Backups that ransomware or a mistake cannot wipe out', 'Shared folders, with access set per person and per unit'],
-  },
-  {
-    icon: 'move', featured: true,
-    title: 'Cloud migration',
-    text: 'We move your files, servers, Tally or ERP, and email from office PCs and local servers to the cloud, without interrupting production.',
-    points: ['A full inventory before anything moves', 'Moves planned in stages, often overnight', 'Old and new run side by side until you approve'],
-  },
-  {
-    icon: 'dr', title: 'Disaster recovery',
-    text: 'If a PC dies, a server fails or a unit floods, we bring your systems back online from the cloud.',
-    points: ['Copies kept safely away from the original', 'Recovery time agreed in writing', 'Recovery rehearsed, with a report each time'],
-  },
-  {
-    icon: 'eye', title: '24/7 monitoring and alerts',
-    text: 'We watch your systems’ health, costs and security around the clock, and you hear from us first.',
-    points: ['Alerts before problems become downtime', 'Suspicious activity acted on quickly', 'A monthly health and cost report'],
-  },
-  {
-    icon: 'code', title: 'Automated, documented setup',
-    text: 'Your cloud is set up in a consistent, documented way, so nothing depends on one person’s memory.',
-    points: ['Every change reviewed and recorded', 'Rebuilt quickly if ever needed', 'The same approach on any cloud'],
-  },
-  {
-    icon: 'pipe', title: 'Faster, safer software releases',
-    text: 'If you build software, we automate testing and releases so updates reach your users safely and quickly.',
-    points: ['Every change checked before release', 'Quick rollback if something goes wrong', 'Security checks in every release'],
-  },
-  {
-    icon: 'box', wide: true, title: 'Modern, scalable applications',
-    text: 'Your applications stay fast and available, from quiet months to peak export season.',
-    points: ['Runs the same way everywhere', 'Grows in busy seasons, shrinks after', 'Recovers automatically from failures'],
-  },
-  {
-    icon: 'rupee', wide: true, title: 'Cost control',
-    text: 'You only pay for what you actually use, and you always know what you are paying for.',
-    points: ['Capacity sized to your real workload', 'Older files moved to lower-cost storage', 'Budget alerts before any surprise'],
-  },
-];
+export const WORK = {
+  title: 'We make it, and we take care of it',
+  cards: [
+    { icon: 'code', title: 'We build it', text: 'We listen to what you need first, then we start building your web app.' },
+    { icon: 'cloud', title: 'We put it online', text: 'On your own web address, open only to your people.' },
+    { icon: 'refresh', title: 'We look after it', text: 'We keep watch over it and help you any time, day or night.' },
+  ],
+};
 
-export const LAYERS = [
-  { color: '#ff3b47', title: 'Encryption', text: 'Your files are encrypted when stored and when sent, and you control the keys.' },
-  { color: '#ff5a3f', title: 'Identity', text: 'Each person has their own protected login and sees only what their job needs.' },
-  { color: '#ff7a45', title: 'Network', text: 'Your systems sit in a private network that is closed to the public internet. Only the traffic your business needs gets through.' },
-  { color: '#ff9a5c', title: 'Detection', text: 'Activity is recorded and watched around the clock, so anything unusual is spotted and acted on quickly.' },
-  { color: '#ffb98a', title: 'Recovery', text: 'If something goes wrong, your files come back. Backups are kept in more than one place, and restores are tested regularly.' },
-];
+// Each card: the headache, then what the web app does about it.
+export const SCHOOL = {
+  title: 'Run your entire school from one simple web app',
+  lead: 'Less paperwork, fewer phone calls, and more time for teaching.',
+  text: 'Timetables, exams, fees and report cards in one place, set up the way your school works.',
+  cards: [
+    { icon: 'calendar', problem: 'Timetable takes days?', answer: 'The web app makes it, with no teacher in two classes at once.' },
+    { icon: 'personAbsent', problem: 'Teacher absent today?', answer: 'See who is free and send cover.' },
+    { icon: 'bars', problem: 'Which teachers are doing well?', answer: 'One clear performance score for each teacher.' },
+    { icon: 'medal', problem: 'Student of the year disputes?', answer: 'A fair pick, by marks and attendance.' },
+    { icon: 'megaphone', problem: 'Parents calling for results?', answer: 'Out to everyone at once, on the date you set.' },
+    { icon: 'document', problem: 'Report cards to print and sign?', answer: 'Ready to print, and parents sign in the web app.' },
+    { icon: 'certificate', problem: 'TC request waiting?', answer: 'Fees checked, approved and printed in one place.' },
+    { icon: 'card', problem: 'Fees still unpaid?', answer: 'Remind parents, who pay by UPI or cash.' },
+  ],
+  also: 'admissions, attendance, exam halls, activities, sports results and moving to the new school year.',
+  sample: {
+    title: 'What the principal sees',
+    note: 'Attendance by class, live as teachers mark it.',
+    // height: bar height in pixels. low: shown in red.
+    bars: [
+      { label: '6', height: 96 },
+      { label: '7', height: 72, low: true },
+      { label: '8', height: 104 },
+      { label: '9', height: 88 },
+      { label: '10', height: 100 },
+    ],
+  },
+};
 
-export const USES = [
-  { icon: 'pattern', title: 'Design and pattern files', text: 'Product designs, patterns and sample photos are kept in one shared library across every unit, and earlier versions are never lost.' },
-  { icon: 'doc', title: 'Buyer orders and export documents', text: 'Invoices, shipping bills, packing lists and certificates are filed by buyer and season, searchable and backed up.' },
-  { icon: 'restore', title: 'Tally and ERP backup', text: 'Accounts and production data are copied off-site every night, encrypted, so a failed office PC no longer means lost books.' },
-  { icon: 'shield', title: 'Buyer audits and compliance', text: 'Access records show exactly who opened or changed a file. That evidence helps during buyer audits and with India’s DPDP Act obligations.' },
-  { icon: 'factory', title: 'Multiple units, one system', text: 'The head office, tannery and stitching units all work from the same secure files, with access set for each team.' },
-  { icon: 'lock', title: 'Ransomware protection', text: 'Protected backups mean that even if a PC gets infected, your files can be restored to the day before.' },
-];
+export const TANNERY = {
+  title: 'Run your whole tannery from one simple web app',
+  lead: 'See what is being done, who is doing it and what is still waiting.',
+  text: 'Follow every order from raw leather to finished leather, set up the way your tannery works.',
+  cards: [
+    { icon: 'document', problem: 'Client’s instructions lost?', answer: 'Create the order and keep everything they asked for with it.' },
+    { icon: 'phone', problem: 'Calling the floor for updates?', answer: 'See which process every order is in.' },
+    { icon: 'personDone', problem: 'Who has this job?', answer: 'See who gave it, who took it and who finished it.' },
+    { icon: 'personNext', problem: 'Work waiting for someone?', answer: 'See it and give it to the right person.' },
+    { icon: 'bars', problem: 'Who is working well?', answer: 'See how workers and managers are performing.' },
+    { icon: 'grid', problem: 'A manager for every division?', answer: 'Each one handles their own, such as finishing.' },
+    { icon: 'clock', problem: 'Order running late?', answer: 'It stands out, so you can act on it.' },
+    { icon: 'back', problem: 'A few skins need rework?', answer: 'Only those go back. The rest keep moving.' },
+  ],
+  also: 'one priority list for every team, and a count of rejected skins.',
+  sample: {
+    title: 'What the owner sees',
+    note: 'Moves forward as each team marks its work done.',
+    // The names and orders are made up. If you change the number of processes,
+    // change the "tannery sample" animations in styles.css to match.
+    processes: [
+      { name: 'Raw hide', who: 'Imran' },
+      { name: 'Pickling', who: 'Imran' },
+      { name: 'Wet blue', who: 'Kumar' },
+      { name: 'Crusting', who: 'Ravi' },
+      { name: 'Dyeing', who: 'Selvam' },
+      { name: 'Finishing', who: 'Arif' },
+      { name: 'Sorting', who: 'Salma' },
+      { name: 'Dispatch', who: 'Salma' },
+    ],
+    // at: the process the order starts in, counted from 0.
+    orders: [
+      { name: 'Order 104', leather: 'Goat', at: 1 },
+      { name: 'Order 101', leather: 'Sheep', at: 4 },
+      { name: 'Order 98', leather: 'Cow', at: 5, late: true },
+    ],
+  },
+};
 
-export const STEPS = [
-  { icon: 'search', title: 'Assess', text: 'We review your files, systems, internet connection and risks.', tag: 'Free, on site' },
-  { icon: 'plan', title: 'Plan', text: 'A written design with security controls and a monthly cost estimate.', tag: 'You approve it first' },
-  { icon: 'arrow', title: 'Migrate', text: 'We set everything up, move the data, and test it alongside your current setup.', tag: 'No production downtime' },
-  { icon: 'shieldCheck', title: 'Run and protect', text: 'Monitoring, backups, updates and a monthly report on your system’s health and cost.', tag: 'Ongoing support' },
-];
+export const OTHER = {
+  title: 'Another business?',
+  text: 'Tell us how you work. We will build your web app around it.',
+};
 
-export const TRUST = [
-  { title: 'Your data stays yours', text: 'Everything runs in a cloud account registered in your company’s name, on whichever platform you choose. You hold the encryption keys, and you can leave us at any time without losing anything.' },
-  { title: 'Kept in India', text: 'By default we store your data in Indian cloud regions, so it stays close to you and under Indian law.' },
-  { title: 'Nothing hidden', text: 'Your whole setup is documented. You can see every rule, every user and every rupee spent.' },
-  { title: 'Proven recovery', text: 'We don’t just take backups. We restore them on a schedule and give you a report showing that they work.' },
-  { title: 'Clear monthly cost', text: 'You get an estimate before we start and a bill breakdown every month. Budget alerts stop any surprises.' },
-  { title: 'People you can meet', text: 'A local team that visits your unit and explains things in plain language, without the jargon.' },
-];
+export const SECURITY = 'Your data is protected, and each person sees only what they are allowed to see.';
 
-export const FAQ = [
-  { q: 'Is the cloud really safer than our office server?', a: 'Usually it is. An office server can be stolen, damaged by power surges, flooded or hit by ransomware, and it often has no tested backup. On any of the three major clouds, your files are encrypted, copied across several data centres and can be protected against deletion.' },
-  { q: 'Who can see our files?', a: 'Only the people you approve. The cloud provider’s staff cannot read your encrypted data, and our engineers’ access is logged and can be removed by you at any time.' },
-  { q: 'What happens if our internet goes down?', a: 'Your data stays safe in the cloud. For teams that need to keep working offline, we can set up a local copy that syncs back automatically when the connection returns.' },
-  { q: 'How much will it cost?', a: 'Cloud providers charge for what you use. A small exporter’s backup and file storage often costs less than a single office server’s upkeep. You get an exact estimate after the free assessment.' },
-  { q: 'Which cloud should we choose: AWS, Azure or Google Cloud?', a: 'That is your decision, and we help you make it. During the assessment we compare the three for your software, buyer requirements and costs, and recommend a fit. We can also combine more than one cloud.' },
-  { q: 'How long does a move take?', a: 'A backup and file-storage setup can be live in days. Moving full systems such as ERP takes longer and is planned in stages so production never stops.' },
-];
+export const FAQ = {
+  title: 'Questions people ask us',
+  items: [
+    { q: 'Do I need a computer to use it?', a: 'No. The web app opens on a phone, a tablet or a computer. You only need the internet.' },
+    { q: 'Is it the same for every customer?', a: 'No. We customise it to fit the way you already work.' },
+    { q: 'Who can see our information?', a: 'Only your people. Each person signs in and sees only what they are allowed to see. It runs on your own web address.' },
+    { q: 'Who looks after it once we start?', a: 'We do. We keep it online, update it and fix problems.' },
+    { q: 'When can I get help?', a: 'Any time, day or night. We keep watch over your web app and support you for as long as you use it.' },
+    { q: 'Can I see it before I decide?', a: 'Yes. Book a free demo and we will show you how it works.' },
+  ],
+};
+
+export const BOOKING = {
+  title: 'Stay one step ahead with your own web app',
+  text: 'Book a free demo and see it working.',
+  hint: 'Give an email, a phone number, or both. We will reply to fix a time.',
+};
 
 // Must match ALLOWED_INTERESTS in backend/src/validate.js
-export const INTERESTS = [
-  { value: 'Secure backup and file storage', hint: 'Daily backups, every version kept', icon: 'vault' },
-  { value: 'Moving our systems to the cloud', hint: 'Files, Tally or ERP, servers, email', icon: 'move' },
-  { value: 'Managed cloud and monitoring', hint: 'We run it and watch it 24/7', icon: 'eye' },
-  { value: 'Disaster recovery', hint: 'Back online fast after a failure', icon: 'dr' },
-  { value: 'Website and application hosting', hint: 'Fast, secure and always available', icon: 'browser' },
-  { value: 'Security review', hint: 'Find and fix weak spots', icon: 'shieldCheck' },
-  { value: 'Cloud cost review', hint: 'Cut waste from your current bill', icon: 'rupee' },
-  { value: 'Not sure yet', hint: 'We will help you decide', icon: 'question' },
-];
+export const INTERESTS = ['School web app', 'Tannery web app', 'Something else'];

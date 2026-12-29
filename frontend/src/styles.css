@@ -1,6 +1,7 @@
 /* Red Sparrow Cloud Computing. Sections follow the order of the page; the longer animations are at the end. */
 
 :root {
+  color-scheme: only light;
   --red: #e3202f;
   --red-button: #d91b2a;
   --red-text: #c01525;
@@ -337,6 +338,7 @@ a:hover { color: #8f0a18; }
   font-size: 13px;
   text-align: center;
 }
+.bars small { font-size: inherit; }
 .bars i { display: block; border-radius: 7px 7px 0 0; background: var(--ink); transform-origin: bottom; animation: grow 0.7s var(--spring); }
 .bars .low { background: var(--red); }
 
@@ -615,5 +617,6 @@ a:hover { color: #8f0a18; }
 /* Visitors who ask their device for less movement get a still page. */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::details-content { animation: none !important; transition: none !important; }
+  *, *::before { animation: none !important; transition: none !important; }
+  *::details-content { transition: none !important; }
 }

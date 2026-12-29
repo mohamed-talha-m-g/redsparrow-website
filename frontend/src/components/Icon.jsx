@@ -1,3 +1,6 @@
+import { useRef } from 'react';
+import usePicture from '../usePicture.js';
+
 // One small icon set, drawn with strokes in currentColor so each place can colour it.
 const PATHS = {
   arrow: <path d="M4 12h15M13 6l6 6-6 6" />,
@@ -80,8 +83,11 @@ const PATHS = {
 };
 
 export default function Icon({ name, size = 24, strokeWidth = 1.9, className }) {
+  const ref = useRef(null);
+  usePicture(ref);
   return (
     <svg
+      ref={ref}
       className={className}
       width={size}
       height={size}

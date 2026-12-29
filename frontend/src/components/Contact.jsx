@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import Button from './Button.jsx';
+import Fill from './Fill.jsx';
 import { BOOKING, CONTACT, INTERESTS } from '../content.js';
 
 const EMPTY = { name: '', email: '', phone: '', website: '' };
@@ -77,7 +78,7 @@ export default function Contact() {
           {CONTACT.phone}
         </a>
         <span>
-          Or email us:{' '}
+          <span className="contact__or">Or email us:</span>{' '}
           <a className="contact__email" href={`mailto:${CONTACT.email}`}>
             {CONTACT.email}
           </a>
@@ -85,12 +86,16 @@ export default function Contact() {
       </div>
 
       <form className="form" ref={formRef} onSubmit={submit} noValidate>
+        <Fill colour="#fff" />
         <fieldset className="topics">
           <legend>What would you like to see?</legend>
           {INTERESTS.map((name) => (
             <label key={name}>
               <input type="radio" name="interest" value={name} checked={interest === name} onChange={() => setInterest(name)} />
-              <span>{name}</span>
+              <span>
+                {interest === name && <Fill colour="#16121c" />}
+                {name}
+              </span>
             </label>
           ))}
         </fieldset>

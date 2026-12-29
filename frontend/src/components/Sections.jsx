@@ -1,6 +1,9 @@
+import { useRef } from 'react';
 import Button from './Button.jsx';
+import Fill from './Fill.jsx';
 import Icon from './Icon.jsx';
 import { SchoolSample, TannerySample } from './Samples.jsx';
+import usePicture from '../usePicture.js';
 import { FAQ, OTHER, SCHOOL, SECURITY, TANNERY, WORK } from '../content.js';
 
 export function Work() {
@@ -12,7 +15,9 @@ export function Work() {
       <div className="three">
         {WORK.cards.map((c) => (
           <div className="step lift rise" key={c.title}>
+            <Fill colour="#fff" />
             <span className="step__icon">
+              <Fill colour="#d91b2a" />
               <Icon name={c.icon} size={30} />
             </span>
             <h3>{c.title}</h3>
@@ -27,6 +32,7 @@ export function Work() {
 function Product({ data, red = false, children }) {
   return (
     <div className={`product rise${red ? ' product--red' : ''}`}>
+      <Fill colour={red ? '#cf1a29' : '#fff'} />
       <div className="product__half">
         <h2>{data.title}</h2>
         <p className="product__lead">{data.lead}</p>
@@ -39,7 +45,9 @@ function Product({ data, red = false, children }) {
       <ul className="cards">
         {data.cards.map((c) => (
           <li className="card lift rise" key={c.problem}>
+            <Fill colour={red ? '#fff' : '#f6eff5'} />
             <span className="card__icon">
+              <Fill colour="#fde3e5" />
               <Icon name={c.icon} size={30} />
             </span>
             <div>
@@ -79,10 +87,12 @@ export function Services() {
 }
 
 export function Security() {
+  const ref = useRef(null);
+  usePicture(ref);
   return (
     <section className="security" id="security" aria-labelledby="security-title">
       <div className="wrap security__in rise">
-        <svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true" focusable="false">
+        <svg ref={ref} width="72" height="72" viewBox="0 0 72 72" aria-hidden="true" focusable="false">
           <path className="security__shackle" d="M22 34V24a14 14 0 0 1 28 0v10" fill="none" stroke="#ff3b47" strokeWidth="7" />
           <rect x="12" y="32" width="48" height="36" rx="10" fill="#e3202f" />
           <path d="M27 50l7 7 12-13" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
@@ -103,7 +113,8 @@ export function Faq() {
         {FAQ.items.map((f) => (
           <details className="question" name="faq" key={f.q}>
             <summary>
-              {f.q}
+              <Fill colour="#fff" />
+              <span>{f.q}</span>
               <Icon name="plus" size={22} strokeWidth={2.6} />
             </summary>
             <p>{f.a}</p>

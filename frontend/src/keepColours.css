@@ -1,0 +1,42 @@
+/* Used only in browsers that repaint the page in dark mode (see keepColours.js). Those browsers change every colour in
+   the page, but not canvases, opacity, pure white words, or what brightness() does afterwards. So surfaces are canvases
+   (Fill.jsx), pictures are redrawn on canvases (usePicture.js), dark words are turned black by brightness(0), and softer
+   words use opacity. It all has to look right with dark mode off too, because the browser doesn't say if it is on. */
+
+/* ---------- surfaces ---------- */
+.keep-colours .fill { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; border-radius: inherit; }
+:root.keep-colours :where(.page, .step, .product, .card, .card__icon, .question, .form, .sample:not(.sample--dark), .menu nav, .btn, .chip, .step__icon, .bars .low) {
+  isolation: isolate;
+  background: none;
+}
+:root.keep-colours :where(.page, .step, .product, .card, .card__icon, .question, .form, .sample, .chip, .topics span, .bars .low) { position: relative; }
+:root.keep-colours .step__icon { border-radius: 14px; }
+:root.keep-colours .question summary { border-radius: 16px; }
+:root.keep-colours :where(.btn, .step__icon)::before { display: none; }
+:root.keep-colours .sample { box-shadow: none; }
+:root.keep-colours .menu nav a { background: none; }
+:root.keep-colours .topics input:checked + span { isolation: isolate; border-color: transparent; background: none; }
+
+/* ---------- dark words on light surfaces ---------- */
+:root.keep-colours :where(
+  .work h2, .step h3, .step p, .product:not(.product--red) :where(h2, .product__lead, .product__text, .product__also), .card b, .card__problem,
+  .questions h2, .question summary span, .question p, .contact h2, .contact__text p, .contact__phone, .contact__or, .contact__email,
+  .sample:not(.sample--dark) :where(.sample__head, .sample__note), .bars small, .field, .form__status, .topics input:not(:checked) + span,
+  .menu nav a, .btn--light > span, .btn--light svg, .chips .chip span
+) { filter: brightness(0); }
+:root.keep-colours :where(.step p, .product:not(.product--red) .product__text, .card__problem, .question p, .sample__note, .sample__head span, .form__status--idle) { opacity: 0.68; }
+:root.keep-colours .form__status--error { font-weight: 700; }
+:root.keep-colours .field input { background: none; }
+:root.keep-colours .field input[aria-invalid='true'] { border-width: 3px; }
+:root.keep-colours .btn--light:hover { color: var(--ink); }
+
+/* ---------- light words on dark or red surfaces ---------- */
+:root.keep-colours :is(.hero__text > p:not(.tagline), .other p, .logo__text span, .sample--dark .sample__head span, .sample--dark .sample__note, .footer__in > span) { color: #fff; opacity: 0.84; }
+:root.keep-colours :where(.step:hover, .step) :where(h3, p) { color: var(--ink); }
+:root.keep-colours .chip--late { color: #fff; }
+
+/* ---------- thin lines ---------- */
+:root.keep-colours .track::before { background: none; box-shadow: inset 0 0 0 3px #30242f; }
+:root.keep-colours .tagline::before { background: none; box-shadow: inset 0 0 0 2px var(--red-bright); }
+:root.keep-colours .track__fill { background: none; box-shadow: inset 0 0 0 3px var(--red-bright); }
+.keep-colours foreignObject canvas { display: block; width: 100%; height: 100%; }

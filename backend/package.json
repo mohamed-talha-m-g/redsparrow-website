@@ -1,6 +1,6 @@
 {
   "name": "redsparrow-backend",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Red Sparrow Cloud Computing website API: stores demo requests in PostgreSQL",
   "main": "src/server.js",
   "private": true,

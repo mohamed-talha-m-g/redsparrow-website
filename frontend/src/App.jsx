@@ -1,3 +1,4 @@
+import Fill from './components/Fill.jsx';
 import Header from './components/Header.jsx';
 import Hero from './components/Hero.jsx';
 import { Faq, Security, Services, Work } from './components/Sections.jsx';
@@ -23,6 +24,7 @@ function Footer() {
 export default function App() {
   return (
     <div className="page" id="top">
+      <Fill colour="#f4f0f5" />
       <a className="skip" href="#main">
         Skip to content
       </a>

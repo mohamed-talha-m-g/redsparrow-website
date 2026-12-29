@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import Button from './Button.jsx';
+import Fill from './Fill.jsx';
 import Icon from './Icon.jsx';
 import Logo from './Logo.jsx';
 import { NAV } from '../content.js';
@@ -47,6 +48,7 @@ export default function Header() {
           <span className="menu__word">Menu</span>
         </summary>
         <nav aria-label="Menu">
+          <Fill colour="#fff" />
           {links}
           <a href="#contact">Book a free demo</a>
         </nav>

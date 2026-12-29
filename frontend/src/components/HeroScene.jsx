@@ -1,3 +1,6 @@
+import { useRef } from 'react';
+import usePicture from '../usePicture.js';
+
 // [x, y, size, brightness] of each star.
 const STARS = [
   [467, 290, 1.3, 0.4], [524, 304, 1, 0.25], [528, 247, 1.8, 0.6], [194, 52, 1.3, 0.4],
@@ -16,8 +19,10 @@ const STARS = [
 /* The sparrow carries a document from the laptop up to the cloud, and a padlock closes on it.
    All the movement is in styles.css ("hero scene"). */
 export default function HeroScene() {
+  const ref = useRef(null);
+  usePicture(ref);
   return (
-    <svg viewBox="0 0 640 540" role="img" aria-label="A red sparrow carries a document from a laptop up to a cloud, and a padlock closes on it. A tablet and a phone stand beside the laptop" className="scene">
+    <svg ref={ref} viewBox="0 0 640 540" role="img" aria-label="A red sparrow carries a document from a laptop up to a cloud, and a padlock closes on it. A tablet and a phone stand beside the laptop" className="scene">
       <defs>
         <radialGradient id="scene-gl">
           <stop offset="0" stopColor="#ff3b47" stopOpacity="0.5" />
@@ -47,7 +52,7 @@ export default function HeroScene() {
       </mask>
       <path mask="url(#scene-mk)" d="M-60 470 C60 424 190 436 300 456 C420 478 540 462 700 440 V560 H-60Z" fill="url(#scene-hl)" />
       <path d="M152 400 C165 215 330 360 398 238" fill="none" stroke="#ff5a4a" strokeOpacity="0.32" strokeWidth="4" strokeLinecap="round" strokeDasharray="2 13" />
-      <path className="trail" d="M152 400 C165 215 330 360 398 238" pathLength="1" fill="none" stroke="#ff3b47" strokeWidth="5" strokeLinecap="round" strokeDasharray="1" />
+      <path data-live className="trail" d="M152 400 C165 215 330 360 398 238" pathLength="1" fill="none" stroke="#ff3b47" strokeWidth="5" strokeLinecap="round" strokeDasharray="1" />
       <path d="M374 246 L399 236 L402 263" fill="none" stroke="#ff3b47" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
       <g>
         <rect x="86" y="376" width="132" height="86" rx="9" fill="#f6eef0" />
@@ -92,7 +97,7 @@ export default function HeroScene() {
       <g className="cloud">
         <path d="M416 212 C384 212 362 190 362 160 C362 131 383 110 411 108 C420 64 456 36 500 36 C545 36 580 64 589 106 C618 108 640 131 640 160 C640 190 617 212 586 212 Z" fill="url(#scene-cl)" />
       </g>
-      <circle className="ring" cx="500" cy="144" r="58" fill="none" stroke="#ff3b47" strokeWidth="5" opacity="0" />
+      <circle data-live className="ring" cx="500" cy="144" r="58" fill="none" stroke="#ff3b47" strokeWidth="5" opacity="0" />
       <g className="lock">
         <g className="shackle">
           <path d="M480 136 v-16 a20 20 0 0 1 40 0 v16" fill="none" stroke="#8f0a18" strokeWidth="9" strokeLinecap="round" />

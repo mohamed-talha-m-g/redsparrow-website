@@ -1,9 +1,14 @@
+import { useRef } from 'react';
+import usePicture from '../usePicture.js';
+
 // The Red Sparrow mark: a one-line cloud, finished by the sparrow flying out of it.
 export default function Logo({ small = false }) {
+  const ref = useRef(null);
+  usePicture(ref);
   const gradient = small ? 'logo-small' : 'logo';
   return (
     <a className={`logo${small ? ' logo--small' : ''}`} href="#top" aria-label="Red Sparrow Cloud Computing, back to top">
-      <svg className="logo__mark" viewBox="1 15 121 93" aria-hidden="true" focusable="false">
+      <svg ref={ref} className="logo__mark" viewBox="1 15 121 93" aria-hidden="true" focusable="false">
         <defs>
           <linearGradient id={gradient} x1="0" y1="1" x2="1" y2="0">
             <stop offset="0" stopColor="#d3182a" />
